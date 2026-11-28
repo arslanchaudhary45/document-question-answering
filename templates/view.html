@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ doc.title }}</h2>
+  <p class="help">Saved {{ doc.created }} &middot; {{ doc.words }} words &middot; {{ doc.chunks }} passages</p>
+  <pre style="white-space: pre-wrap; font-family: inherit;">{{ doc.text }}</pre>
+  <div class="btn-row" style="margin-top: 12px;">
+    <a class="btn secondary" href="{{ url_for('index') }}">Back to documents</a>
+    <form class="inline" method="post" action="{{ url_for('delete', doc_id=doc.id) }}">
+      <button class="btn danger" type="submit" data-confirm="Delete document '{{ doc.title }}'?">Delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

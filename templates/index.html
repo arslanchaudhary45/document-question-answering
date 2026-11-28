@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Documents</div><div class="value">{{ stats.documents }}</div></div>
+  <div class="stat"><div class="label">Words indexed</div><div class="value">{{ stats.words }}</div></div>
+  <div class="stat"><div class="label">Passages</div><div class="value">{{ stats.chunks }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Ask a question</h2>
+  <p class="help">The answer is found by TF-IDF keyword retrieval: your question is matched against every passage of every document, and the most similar passages are shown with their relevance score.</p>
+  <form method="post" action="{{ url_for('ask') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="question">Your question</label>
+        <input type="text" id="question" name="question" placeholder="e.g. What is photosynthesis?" required>
+      </div>
+      <div class="field">
+        <label for="doc_id">Search only this document (optional)</label>
+        <select id="doc_id" name="doc_id">
+          <option value="">All documents</option>
+          {% for d in docs %}
+          <option value="{{ d.id }}">{{ d.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn" type="submit">Ask</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="card">
+  <h2>Answer: {{ result.question }}</h2>
+  {% if result.answers %}
+  <p><span class="badge green">Best match score: {{ result.best_score }}</span></p>
+  <table>
+    <thead><tr><th>#</th><th>Document</th><th>Score</th><th>Passage</th></tr></thead>
+    <tbody>
+      {% for a in result.answers %}
+      <tr><td class="num">{{ loop.index }}</td><td>{{ a.document }}</td><td class="num">{{ a.score }}</td><td>{{ a.text }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No relevant passage found. Try different keywords, or add more documents below.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Add a document</h2>
+  <form method="post" action="{{ url_for('add') }}" enctype="multipart/form-data">
+    <div class="form-row">
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Biology notes — Chapter 4" required>
+      </div>
+      <div class="field">
+        <label for="file">Or upload a .txt file</label>
+        <input type="file" id="file" name="file" accept=".txt">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="text">Document text</label>
+        <textarea id="text" name="text" rows="6" placeholder="Paste the document text here..."></textarea>
+      </div>
+    </div>
+    <button class="btn" type="submit">Add document</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Documents</h2>
+  {% if docs %}
+  <table>
+    <thead><tr><th>Title</th><th>Words</th><th>Passages</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td><strong>{{ d.title }}</strong></td>
+        <td class="num">{{ d.words }}</td>
+        <td class="num">{{ d.chunks }}</td>
+        <td>{{ d.created }}</td>
+        <td>
+          <div class="btn-row">
+            <a class="btn small" href="{{ url_for('view', doc_id=d.id) }}">View</a>
+            <form class="inline" method="post" action="{{ url_for('delete', doc_id=d.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete document '{{ d.title }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No documents yet. Add one above, then ask it questions.</p>
+  {% endif %}
+</div>
+{% endblock %}
